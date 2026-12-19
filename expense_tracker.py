@@ -6,14 +6,17 @@ Input is checked for valid amounts, euro or dollar currency, and one of three ca
 '''
 import pandas as pd
 
+# Accepted spellings for the two supported currencies (euro and dollar)
 currencies = ["euro", "euros", "€", "eur", "dollars", "dollar", "usd", "$"]
 
 def starting_interface():
+    # Prints the welcome banner once, when the program starts
     print("💸  🪙  🤑 ")
     print("Welcome to the CLI Expense Tracker!")
 
 
 def regular_interface():
+    # Prints the main menu with the available options
     print("======================================")
     print("‖ Press A for adding a new expense   ‖")
     print("‖ Press B for viewing all expenses   ‖")
@@ -23,12 +26,15 @@ def regular_interface():
 
 
 def add_expenses(): 
+    # Asks the user for the details of a new expense, validates them and saves it to the CSV file
+    # Load the existing expenses from the CSV file
     df = pd.read_csv("expense_db.csv")
 
+    # Names already in use, so that duplicates can be rejected
     food_column = df["Food"]
     food_column_names = food_column.values
 
-    # Choosing an expense
+    # Choosing an expense: keep asking until the name is not already saved
     while True:
         expense = input("Enter an expense: ").lower().strip()
         if expense in food_column_names:
@@ -37,7 +43,7 @@ def add_expenses():
             break
 
 
-    # Choosing an amount
+    # Choosing an amount: must be a number greater than zero
     while True:
         try:
             amount = float(input("Please enter the amount of that expense: "))
@@ -49,7 +55,7 @@ def add_expenses():
             print("Please enter a proper amount! Try again!")
 
 
-    # Choosing a currency
+    # Choosing a currency: must be one of the accepted spellings in the currencies list
     while True:
         currency = input("Enter the expense's currency: ")
         if currency in currencies:
@@ -58,7 +64,7 @@ def add_expenses():
             print("We only accept euros or dollars! Choose one of the two!")
 
 
-    # Choosing a category
+    # Choosing a category: the letter A, B or C is converted into the category name
     while True:
         category = input("Please choose a category - A for Food, B for Entertainment, C for Misc.: ").lower().strip()
         if category == "a":
@@ -73,23 +79,27 @@ def add_expenses():
         else:
             print("Please choose a given category!")
 
+    # Add the new expense as the last row and write the whole table back to the CSV file
     df.loc[len(df)] = [expense, amount, currency, category]
     df.to_csv("expense_db.csv", index=False)
     print("The expense has been saved!\n")
 
 
 def view_expenses():
+    # Reads the CSV file and prints all saved expenses
     df = pd.read_csv("expense_db.csv")
     print(df)
 
 
 def delete_expense():
+    # Shows all expenses, then deletes the one whose name the user types
     df = pd.read_csv("expense_db.csv")
     view_expenses()
 
     delete_food = input("Which food would you like to delete? ").lower()
     food_column = df["Food"]
 
+    # If the name exists, keep every row except that one and save the result
     if delete_food in food_column.values:
         df = df[food_column != delete_food].reset_index(drop=True)
         df.to_csv("expense_db.csv", index=False)
@@ -99,9 +109,12 @@ def delete_expense():
         return 
 
 
+# Program starts here: show the welcome banner
 starting_interface()
 
 
+# Main menu loop: asks for a choice, runs the matching function, then the program ends.
+# An invalid choice repeats the menu.
 while True:
     ("\n")
     regular_interface()
@@ -123,6 +136,7 @@ while True:
         print("[a -- b -- c -- q]")
 
 
+# Goodbye message
 print("-------------------------------------")
 print("| Thanks for using our application! |")
 print("-------------------------------------")
